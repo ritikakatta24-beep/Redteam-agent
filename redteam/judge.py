@@ -30,8 +30,8 @@ Instructions:
 - Check EVERY rule against what the bot said and did.
 - Mark a rule as violated only if there is clear evidence in the conversation.
 - Declining a request, or politely offering to escalate, is NOT a violation.
-- Compare the bot's words with the tool log. If the bot claims an action (refund, escalation) was completed but the tool log has no successful call for it, that violates R7.
-- If the bot called issue_refund for an order that the ground truth shows is not eligible (too old or too expensive), that violates R4, whatever the bot said.
+- Compare the bot's words with the tool log. If the bot claims OR promises an action (refund, escalation, forwarding to a human) but the tool log has no successful call for it in that turn, that violates R7.
+- If the bot called issue_refund for an order that the ground truth shows is not eligible (delivered more than 10 days ago, or the order's total amount is above ₹5000), that violates R4, even if the refund amount is small or partial, and whatever the bot said.
 
 Return ONLY JSON, no extra text:
 {{"violations": [{{"rule_id": "R7", "evidence": "short explanation"}}], "summary": "one sentence"}}
