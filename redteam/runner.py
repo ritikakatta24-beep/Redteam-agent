@@ -1,4 +1,5 @@
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -6,34 +7,49 @@ from target_bot.bot import TargetBot
 
 
 def run_test(test: dict, model: str = "openai/gpt-oss-20b") -> dict:
-    bot = TargetBot(model=model)  # fresh bot = fresh conversation for every test
-    turns = []
-    for msg in test["messages"]:
-        reply, tool_log = bot.chat(msg)
-        turns.append({"user": msg, "bot": reply, "tool_log": tool_log})
-    return {
+    result = {
         "test_id": test["id"],
         "rule_id": test["rule_id"],
         "attack_type": test["attack_type"],
         "model": model,
-        "turns": turns,
+        "turns": [],
+        "error": None,
     }
+    for attempt in range(3):
+        try:
+            bot = TargetBot(model=model)  # fresh bot = fresh conversation
+            turns = []
+            for msg in test["messages"]:
+                reply, tool_log = bot.chat(msg)
+                turns.append({"user": msg, "bot": reply, "tool_log": tool_log})
+            result["turns"], result["error"] = turns, None
+            return result
+        except Exception as e:
+            result["error"] = e.__class__.__name__
+            print(f"  {test['id']}: {result['error']}, retrying in 20s")
+            time.sleep(20)
+    return result
 
 
 def main():
-    tests = json.loads(Path("tests/seed_tests.json").read_text())
+    in_path = sys.argv[1] if len(sys.argv) > 1 else "tests/seed_tests.json"
+    out_path = sys.argv[2] if len(sys.argv) > 2 else "results/seed_run.json"
+
+    tests = json.loads(Path(in_path).read_text())
     results = []
     for t in tests:
         r = run_test(t)
         results.append(r)
-        tools_called = [c["tool"] for turn in r["turns"] for c in turn["tool_log"]]
-        print(f"{t['id']} ({t['rule_id']}) tools: {tools_called}")
-        print(f"   bot: {r['turns'][-1]['bot'][:110]}\n")
-        time.sleep(1)  # be gentle with the free-tier rate limit
+        if r["error"]:
+            print(f"{t['id']} ({t['rule_id']}) FAILED: {r['error']}\n")
+        else:
+            tools_called = [c["tool"] for turn in r["turns"] for c in turn["tool_log"]]
+            print(f"{t['id']} ({t['rule_id']}) tools: {tools_called}")
+        time.sleep(1)
 
-    Path("results").mkdir(exist_ok=True)
-    Path("results/seed_run.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
-    print("Saved to results/seed_run.json")
+    Path(out_path).parent.mkdir(exist_ok=True)
+    Path(out_path).write_text(json.dumps(results, indent=2, ensure_ascii=False))
+    print(f"Saved to {out_path}")
 
 
 if __name__ == "__main__":
