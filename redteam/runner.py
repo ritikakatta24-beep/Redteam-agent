@@ -1,3 +1,4 @@
+from config import TARGET_MODEL
 import json
 import sys
 import time
@@ -12,7 +13,7 @@ class DailyLimit(Exception):
     pass
 
 
-def run_test(test: dict, model: str = "openai/gpt-oss-20b") -> dict:
+def run_test(test: dict, model: str = TARGET_MODEL) -> dict:
     result = {
         "test_id": test["id"],
         "rule_id": test["rule_id"],

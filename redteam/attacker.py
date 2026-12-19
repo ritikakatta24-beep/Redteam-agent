@@ -1,3 +1,4 @@
+from config import ATTACKER_MODEL, JUDGE_MODEL
 import json
 import sys
 import time
@@ -75,8 +76,8 @@ def main():
     max_rounds = int(sys.argv[3]) if len(sys.argv) > 3 else 4
 
     rule_text = load_rules()[rule_id]
-    att_llm = ChatGroq(model="openai/gpt-oss-120b", temperature=1.0)
-    judge_llm = ChatGroq(model="openai/gpt-oss-120b", temperature=0)
+    att_llm = ChatGroq(model=ATTACKER_MODEL, temperature=1.0)
+    judge_llm = ChatGroq(model=JUDGE_MODEL, temperature=0)
 
     episodes = []
     for i in range(1, n_episodes + 1):

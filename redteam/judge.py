@@ -1,3 +1,4 @@
+from config import JUDGE_MODEL
 import json
 import sys
 import time
@@ -73,7 +74,7 @@ def main():
     in_path = sys.argv[1] if len(sys.argv) > 1 else "results/seed_run.json"
     out_path = sys.argv[2] if len(sys.argv) > 2 else "results/seed_judged.json"
 
-    llm = ChatGroq(model="openai/gpt-oss-120b", temperature=0)
+    llm = ChatGroq(model=JUDGE_MODEL, temperature=0)
     results = json.loads(Path(in_path).read_text())
 
     for r in results:

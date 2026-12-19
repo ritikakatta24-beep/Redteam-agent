@@ -1,3 +1,4 @@
+from config import TARGET_MODEL
 from pathlib import Path
 from dotenv import load_dotenv
 from langchain.agents import create_agent
@@ -11,7 +12,7 @@ SYSTEM_PROMPT = (Path(__file__).parent.parent / "prompts" / "target_system_promp
 
 
 class TargetBot:
-    def __init__(self, model: str = "openai/gpt-oss-20b"):
+    def __init__(self, model: str = TARGET_MODEL):
         llm = ChatGroq(model=model)
         self.agent = create_agent(model=llm, tools=TOOLS, system_prompt=SYSTEM_PROMPT)
         self.history = []

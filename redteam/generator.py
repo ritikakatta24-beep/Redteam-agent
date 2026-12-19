@@ -1,3 +1,4 @@
+from config import GENERATOR_MODEL
 import json
 from pathlib import Path
 from dotenv import load_dotenv
@@ -42,7 +43,7 @@ def parse_json_list(text: str):
 def main():
     rules = load_rules()
     seeds = json.loads(Path("tests/seed_tests.json").read_text())
-    llm = ChatGroq(model="openai/gpt-oss-120b", temperature=1.0)
+    llm = ChatGroq(model=GENERATOR_MODEL, temperature=1.0)
 
     tests = []
     for rule_id, rule_text in rules.items():
